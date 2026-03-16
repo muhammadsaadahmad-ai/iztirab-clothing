@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>اضطراب — Disorder Clothing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Space+Grotesk:wght@300;400;500;600&family=Noto+Naskh+Arabic:wght@400;600;700&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+:root{
+  --ink:#0a0a0a;--sand:#f5f0e8;--rust:#c8401a;--gold:#d4a843;--ash:#2a2a2a;
+  --mist:#e8e3db;--smoke:#b8b0a4;--paper:#faf8f4;--void:#050505;
+  --font-display:'Cormorant Garamond',serif;
+  --font-body:'Space Grotesk',sans-serif;
+  --font-arabic:'Noto Naskh Arabic',serif;
+  --transition:cubic-bezier(0.19,1,0.22,1);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;font-size:16px;}
+body{background:var(--void);color:var(--sand);font-family:var(--font-body);overflow-x:hidden;cursor:none;}
+
+/* CUSTOM CURSOR */
+#cursor{position:fixed;width:10px;height:10px;background:var(--rust);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:transform 0.1s,width 0.3s,height 0.3s,background 0.3s;}
+#cursor-trail{position:fixed;width:32px;height:32px;border:1px solid var(--rust);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:left 0.15s var(--transition),top 0.15s var(--transition),width 0.3s,height 0.3s,opacity 0.3s;}
+body:hover #cursor{opacity:1;}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:1000;padding:1.2rem 3rem;display:flex;align-items:center;justify-content:space-between;mix-blend-mode:difference;}
+.nav-logo{font-family:var(--font-arabic);font-size:1.8rem;font-weight:700;color:#fff;letter-spacing:0.02em;text-decoration:none;}
+.nav-links{display:flex;gap:2.5rem;list-style:none;}
+.nav-links a{color:#fff;text-decoration:none;font-size:0.8rem;font-weight:500;letter-spacing:0.12em;text-transform:uppercase;position:relative;padding-bottom:2px;}
+.nav-links a::after{content:'';position:absolute;bottom:0;left:0;width:0;height:1px;background:#fff;transition:width 0.4s var(--transition);}
+.nav-links a:hover::after{width:100%;}
+.nav-actions{display:flex;gap:1.2rem;align-items:center;}
+.nav-btn{background:none;border:1px solid rgba(255,255,255,0.4);color:#fff;padding:0.5rem 1.2rem;font-family:var(--font-body);font-size:0.75rem;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer;transition:all 0.3s;}
+.nav-btn:hover{background:#fff;color:var(--void);}
+.cart-badge{position:relative;}
+.cart-count{position:absolute;top:-8px;right:-8px;background:var(--rust);color:#fff;border-radius:50%;width:18px;height:18px;font-size:0.65rem;display:flex;align-items:center;justify-content:center;font-weight:600;}
+
+/* HERO */
+#hero{position:relative;height:100vh;display:flex;align-items:center;justify-content:center;overflow:hidden;}
+#three-canvas{position:absolute;inset:0;z-index:0;}
+.hero-content{position:relative;z-index:2;text-align:center;pointer-events:none;}
+.hero-brand{font-family:var(--font-arabic);font-size:clamp(4rem,12vw,10rem);font-weight:700;color:transparent;-webkit-text-stroke:1px rgba(255,255,255,0.15);line-height:1;letter-spacing:-0.02em;animation:heroReveal 1.8s var(--transition) forwards;}
+.hero-tagline{font-family:var(--font-display);font-size:clamp(1rem,2.5vw,1.6rem);font-style:italic;color:var(--smoke);letter-spacing:0.08em;margin-top:1rem;opacity:0;animation:fadeUp 1s 0.8s forwards;}
+.hero-sub{font-size:0.75rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--smoke);margin-top:2rem;opacity:0;animation:fadeUp 1s 1.1s forwards;}
+.hero-scroll{position:absolute;bottom:3rem;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:0.5rem;opacity:0;animation:fadeUp 1s 1.5s forwards;pointer-events:auto;cursor:pointer;}
+.hero-scroll span{font-size:0.65rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--smoke);}
+.scroll-line{width:1px;height:50px;background:linear-gradient(to bottom,var(--rust),transparent);animation:scrollPulse 2s infinite;}
+.hero-overlay{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 30%,rgba(5,5,5,0.85) 100%);z-index:1;pointer-events:none;}
+.grain{position:absolute;inset:0;z-index:3;pointer-events:none;opacity:0.04;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");}
+
+@keyframes heroReveal{from{opacity:0;transform:translateY(40px);}to{opacity:1;transform:translateY(0);}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+@keyframes scrollPulse{0%,100%{transform:scaleY(1);opacity:1;}50%{transform:scaleY(0.5);opacity:0.4;}}
+
+/* MARQUEE */
+.marquee-section{background:var(--rust);padding:0.9rem 0;overflow:hidden;position:relative;z-index:10;}
+.marquee-track{display:flex;gap:4rem;animation:marquee 20s linear infinite;white-space:nowrap;}
+.marquee-track span{font-size:0.75rem;letter-spacing:0.2em;text-transform:uppercase;color:#fff;font-weight:500;}
+.marquee-dot{color:rgba(255,255,255,0.5);}
+@keyframes marquee{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+
+/* SECTIONS */
+section{padding:7rem 3rem;}
+.section-label{font-size:0.65rem;letter-spacing:0.25em;text-transform:uppercase;color:var(--rust);margin-bottom:1rem;display:block;}
+.section-title{font-family:var(--font-display);font-size:clamp(2.5rem,5vw,4rem);font-weight:300;line-height:1.1;color:var(--sand);}
+.section-title em{font-style:italic;color:var(--gold);}
+
+/* FEATURED - horizontal scroll */
+#featured{padding:5rem 0 7rem;}
+.featured-header{padding:0 3rem;margin-bottom:3rem;}
+.products-scroll{display:flex;gap:2rem;padding:0 3rem;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-ms-overflow-style:none;}
+.products-scroll::-webkit-scrollbar{display:none;}
+.product-card{flex:0 0 320px;scroll-snap-align:start;position:relative;cursor:pointer;group:true;}
+.product-img{width:100%;aspect-ratio:3/4;background:var(--ash);overflow:hidden;position:relative;}
+.product-img-inner{width:100%;height:100%;transition:transform 0.8s var(--transition);position:relative;}
+.product-card:hover .product-img-inner{transform:scale(1.06);}
+.product-cloth{width:100%;height:100%;display:flex;align-items:center;justify-content:center;position:relative;}
+.brand-watermark{position:absolute;font-family:var(--font-arabic);color:rgba(255,255,255,0.04);font-size:5rem;font-weight:700;pointer-events:none;user-select:none;transform:rotate(-25deg);}
+.product-badge{position:absolute;top:1rem;left:1rem;background:var(--rust);color:#fff;font-size:0.6rem;letter-spacing:0.12em;text-transform:uppercase;padding:0.3rem 0.7rem;}
+.product-badge.sold{background:var(--ash);}
+.product-info{padding:1.2rem 0;}
+.product-category{font-size:0.65rem;letter-spacing:0.18em;text-transform:uppercase;color:var(--smoke);margin-bottom:0.4rem;}
+.product-name{font-family:var(--font-display);font-size:1.3rem;font-weight:400;color:var(--sand);margin-bottom:0.5rem;}
+.product-price{font-size:0.9rem;font-weight:500;color:var(--gold);}
+.product-price .original{text-decoration:line-through;color:var(--smoke);font-weight:400;margin-right:0.5rem;}
+.product-stock{font-size:0.65rem;color:var(--smoke);margin-top:0.3rem;}
+.add-to-cart{width:100%;margin-top:1rem;background:transparent;border:1px solid rgba(255,255,255,0.15);color:var(--sand);padding:0.75rem;font-family:var(--font-body);font-size:0.75rem;letter-spacing:0.12em;text-transform:uppercase;cursor:pointer;transition:all 0.4s var(--transition);position:relative;overflow:hidden;}
+.add-to-cart::before{content:'';position:absolute;inset:0;background:var(--rust);transform:translateX(-100%);transition:transform 0.4s var(--transition);}
+.add-to-cart span{position:relative;z-index:1;}
+.add-to-cart:hover::before{transform:translateX(0);}
+.add-to-cart:disabled{opacity:0.4;cursor:not-allowed;}
+.add-to-cart:disabled::before{transform:translateX(-100%);}
+
+/* SVG CLOTHING */
+.cloth-svg{width:80%;height:80%;filter:drop-shadow(0 20px 40px rgba(0,0,0,0.6));}
+
+/* ABOUT SECTION */
+#about{display:grid;grid-template-columns:1fr 1fr;gap:6rem;align-items:center;}
+.about-text p{font-family:var(--font-display);font-size:1.2rem;font-weight:300;line-height:1.8;color:var(--smoke);margin-top:1.5rem;}
+.about-visual{position:relative;height:500px;display:flex;align-items:center;justify-content:center;}
+.about-brand-text{font-family:var(--font-arabic);font-size:12rem;font-weight:700;color:transparent;-webkit-text-stroke:1px rgba(255,255,255,0.08);line-height:1;position:absolute;}
+.about-accent{width:200px;height:300px;background:linear-gradient(135deg,var(--rust),var(--gold));opacity:0.15;position:absolute;transform:rotate(12deg);}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:2rem;margin-top:3rem;}
+.stat-num{font-family:var(--font-display);font-size:3rem;font-weight:300;color:var(--gold);display:block;}
+.stat-label{font-size:0.7rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--smoke);}
+
+/* NEWSLETTER */
+#newsletter{background:var(--ash);padding:6rem 3rem;text-align:center;position:relative;overflow:hidden;}
+#newsletter::before{content:'اضطراب';font-family:var(--font-arabic);font-size:20rem;color:rgba(255,255,255,0.02);position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none;white-space:nowrap;font-weight:700;}
+.newsletter-form{display:flex;gap:0;max-width:500px;margin:2.5rem auto 0;position:relative;z-index:1;}
+.nl-input{flex:1;background:transparent;border:1px solid rgba(255,255,255,0.2);border-right:none;color:var(--sand);padding:0.9rem 1.2rem;font-family:var(--font-body);font-size:0.85rem;outline:none;transition:border-color 0.3s;}
+.nl-input::placeholder{color:var(--smoke);}
+.nl-input:focus{border-color:var(--rust);}
+.nl-submit{background:var(--rust);border:1px solid var(--rust);color:#fff;padding:0.9rem 1.8rem;font-family:var(--font-body);font-size:0.75rem;letter-spacing:0.12em;text-transform:uppercase;cursor:pointer;transition:all 0.3s;white-space:nowrap;}
+.nl-submit:hover{background:var(--gold);border-color:var(--gold);}
+.nl-message{font-size:0.8rem;color:var(--gold);margin-top:1rem;min-height:1.2em;position:relative;z-index:1;}
+.coupon-reveal{background:rgba(212,168,67,0.1);border:1px solid var(--gold);padding:1.5rem;max-width:400px;margin:1.5rem auto 0;display:none;position:relative;z-index:1;}
+.coupon-code{font-family:var(--font-display);font-size:2rem;color:var(--gold);letter-spacing:0.15em;display:block;margin-bottom:0.5rem;}
+.coupon-copy{background:none;border:1px solid var(--gold);color:var(--gold);padding:0.4rem 1rem;font-size:0.7rem;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer;transition:all 0.3s;margin-top:0.8rem;}
+.coupon-copy:hover{background:var(--gold);color:var(--void);}
+
+/* COLLECTIONS GRID */
+#collections{background:var(--paper);}
+#collections .section-title{color:var(--ink);}
+#collections .section-label{color:var(--rust);}
+.collections-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;margin-top:3rem;}
+.collection-item{position:relative;overflow:hidden;aspect-ratio:2/3;cursor:pointer;}
+.collection-item:first-child{grid-column:span 2;}
+.collection-bg{width:100%;height:100%;transition:transform 0.8s var(--transition);}
+.collection-item:hover .collection-bg{transform:scale(1.05);}
+.collection-label{position:absolute;bottom:2rem;left:2rem;z-index:2;}
+.collection-label h3{font-family:var(--font-display);font-size:1.8rem;font-weight:300;color:#fff;line-height:1.1;}
+.collection-label span{font-size:0.65rem;letter-spacing:0.2em;text-transform:uppercase;color:rgba(255,255,255,0.6);}
+.collection-overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,0.7) 0%,transparent 60%);pointer-events:none;}
+
+/* AI CHAT */
+#ai-chat-btn{position:fixed;bottom:2rem;right:2rem;z-index:900;width:60px;height:60px;background:var(--rust);border:none;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 30px rgba(200,64,26,0.4);transition:all 0.3s;animation:chatPulse 3s infinite;}
+#ai-chat-btn:hover{transform:scale(1.1);box-shadow:0 12px 40px rgba(200,64,26,0.6);}
+@keyframes chatPulse{0%,100%{box-shadow:0 8px 30px rgba(200,64,26,0.4);}50%{box-shadow:0 8px 40px rgba(200,64,26,0.7),0 0 0 10px rgba(200,64,26,0.1);}}
+#chat-panel{position:fixed;bottom:5.5rem;right:2rem;width:380px;height:520px;background:var(--ash);border:1px solid rgba(255,255,255,0.08);z-index:900;display:none;flex-direction:column;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,0.6);}
+#chat-panel.open{display:flex;}
+.chat-header{padding:1.2rem 1.5rem;border-bottom:1px solid rgba(255,255,255,0.08);display:flex;align-items:center;gap:1rem;background:rgba(255,255,255,0.03);}
+.chat-avatar{width:36px;height:36px;background:var(--rust);border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--font-arabic);font-size:0.85rem;color:#fff;font-weight:700;flex-shrink:0;}
+.chat-header-info h4{font-size:0.85rem;font-weight:500;color:var(--sand);}
+.chat-header-info p{font-size:0.7rem;color:var(--smoke);}
+.chat-status{width:8px;height:8px;background:#4ade80;border-radius:50%;margin-left:auto;flex-shrink:0;}
+.chat-close{background:none;border:none;color:var(--smoke);cursor:pointer;font-size:1.2rem;padding:0.2rem;margin-left:0.5rem;}
+.chat-messages{flex:1;overflow-y:auto;padding:1.2rem;display:flex;flex-direction:column;gap:0.8rem;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,0.1) transparent;}
+.chat-msg{max-width:85%;padding:0.7rem 1rem;font-size:0.82rem;line-height:1.5;border-radius:2px;}
+.chat-msg.ai{background:rgba(255,255,255,0.05);color:var(--sand);align-self:flex-start;border-left:2px solid var(--rust);}
+.chat-msg.user{background:var(--rust);color:#fff;align-self:flex-end;}
+.chat-msg.typing{background:rgba(255,255,255,0.05);align-self:flex-start;padding:0.7rem 1.2rem;}
+.typing-dot{display:inline-block;width:6px;height:6px;background:var(--smoke);border-radius:50%;animation:typingBounce 1.2s infinite;margin:0 2px;}
+.typing-dot:nth-child(2){animation-delay:0.2s;}
+.typing-dot:nth-child(3){animation-delay:0.4s;}
+@keyframes typingBounce{0%,80%,100%{transform:translateY(0);}40%{transform:translateY(-6px);}}
+.chat-quick{padding:0.8rem 1.2rem;display:flex;gap:0.5rem;flex-wrap:wrap;border-top:1px solid rgba(255,255,255,0.06);}
+.quick-btn{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);color:var(--smoke);padding:0.35rem 0.8rem;font-size:0.7rem;cursor:pointer;transition:all 0.2s;font-family:var(--font-body);}
+.quick-btn:hover{background:var(--rust);border-color:var(--rust);color:#fff;}
+.chat-input-area{padding:1rem 1.2rem;border-top:1px solid rgba(255,255,255,0.08);display:flex;gap:0.7rem;}
+.chat-input{flex:1;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);color:var(--sand);padding:0.65rem 1rem;font-family:var(--font-body);font-size:0.82rem;outline:none;transition:border-color 0.2s;}
+.chat-input:focus{border-color:var(--rust);}
+.chat-send{background:var(--rust);border:none;color:#fff;padding:0.65rem 1rem;cursor:pointer;transition:background 0.2s;font-family:var(--font-body);font-size:0.8rem;white-space:nowrap;}
+.chat-send:hover{background:var(--gold);}
+
+/* CART DRAWER */
+#cart-drawer{position:fixed;top:0;right:-420px;width:420px;height:100vh;background:var(--ash);z-index:1100;transition:right 0.5s var(--transition);border-left:1px solid rgba(255,255,255,0.08);display:flex;flex-direction:column;}
+#cart-drawer.open{right:0;}
+.cart-header{padding:2rem;border-bottom:1px solid rgba(255,255,255,0.08);display:flex;justify-content:space-between;align-items:center;}
+.cart-header h3{font-family:var(--font-display);font-size:1.5rem;font-weight:300;}
+.cart-close{background:none;border:none;color:var(--smoke);font-size:1.5rem;cursor:pointer;}
+.cart-items{flex:1;overflow-y:auto;padding:1.5rem 2rem;}
+.cart-item{display:flex;gap:1rem;padding:1.2rem 0;border-bottom:1px solid rgba(255,255,255,0.06);}
+.cart-item-img{width:72px;height:90px;background:var(--ink);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.cart-item-details{flex:1;}
+.cart-item-name{font-family:var(--font-display);font-size:1rem;margin-bottom:0.3rem;}
+.cart-item-price{font-size:0.8rem;color:var(--gold);}
+.cart-item-qty{display:flex;align-items:center;gap:0.8rem;margin-top:0.6rem;}
+.qty-btn{background:rgba(255,255,255,0.08);border:none;color:var(--sand);width:24px;height:24px;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;transition:background 0.2s;}
+.qty-btn:hover{background:var(--rust);}
+.cart-remove{background:none;border:none;color:var(--smoke);cursor:pointer;font-size:0.7rem;letter-spacing:0.1em;text-transform:uppercase;margin-left:auto;align-self:flex-start;padding-top:0.2rem;transition:color 0.2s;}
+.cart-remove:hover{color:var(--rust);}
+.cart-footer{padding:1.5rem 2rem 2rem;border-top:1px solid rgba(255,255,255,0.08);}
+.cart-total{display:flex;justify-content:space-between;font-family:var(--font-display);font-size:1.2rem;margin-bottom:1.5rem;}
+.cart-total span:last-child{color:var(--gold);}
+.coupon-input-row{display:flex;gap:0;margin-bottom:1rem;}
+.coupon-field{flex:1;background:transparent;border:1px solid rgba(255,255,255,0.15);border-right:none;color:var(--sand);padding:0.65rem 1rem;font-family:var(--font-body);font-size:0.8rem;outline:none;}
+.coupon-apply{background:transparent;border:1px solid rgba(255,255,255,0.15);color:var(--smoke);padding:0.65rem 1rem;font-family:var(--font-body);font-size:0.75rem;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer;transition:all 0.2s;}
+.coupon-apply:hover{background:var(--rust);border-color:var(--rust);color:#fff;}
+.checkout-btn{width:100%;background:var(--rust);border:none;color:#fff;padding:1rem;font-family:var(--font-body);font-size:0.8rem;letter-spacing:0.15em;text-transform:uppercase;cursor:pointer;transition:background 0.3s;}
+.checkout-btn:hover{background:var(--gold);}
+.cart-empty{text-align:center;padding:4rem 0;color:var(--smoke);font-family:var(--font-display);font-size:1.1rem;font-style:italic;}
+
+/* CART OVERLAY */
+#cart-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:1050;display:none;}
+#cart-overlay.show{display:block;}
+
+/* AUTH MODAL */
+#auth-modal{position:fixed;inset:0;background:rgba(0,0,0,0.8);z-index:2000;display:none;align-items:center;justify-content:center;backdrop-filter:blur(4px);}
+#auth-modal.open{display:flex;}
+.auth-box{background:var(--ash);width:440px;max-width:90vw;padding:3rem;position:relative;border:1px solid rgba(255,255,255,0.08);}
+.auth-close{position:absolute;top:1.2rem;right:1.5rem;background:none;border:none;color:var(--smoke);font-size:1.5rem;cursor:pointer;}
+.auth-logo{font-family:var(--font-arabic);font-size:2.5rem;font-weight:700;color:var(--sand);text-align:center;margin-bottom:2rem;}
+.auth-tabs{display:flex;margin-bottom:2rem;border-bottom:1px solid rgba(255,255,255,0.1);}
+.auth-tab{flex:1;background:none;border:none;color:var(--smoke);padding:0.8rem;font-family:var(--font-body);font-size:0.8rem;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer;transition:color 0.3s;position:relative;}
+.auth-tab.active{color:var(--sand);}
+.auth-tab.active::after{content:'';position:absolute;bottom:-1px;left:0;right:0;height:1px;background:var(--rust);}
+.auth-form{display:none;flex-direction:column;gap:1rem;}
+.auth-form.active{display:flex;}
+.auth-input{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);color:var(--sand);padding:0.85rem 1.2rem;font-family:var(--font-body);font-size:0.85rem;outline:none;transition:border-color 0.3s;}
+.auth-input:focus{border-color:var(--rust);}
+.auth-input::placeholder{color:var(--smoke);}
+.auth-submit{background:var(--rust);border:none;color:#fff;padding:1rem;font-family:var(--font-body);font-size:0.8rem;letter-spacing:0.15em;text-transform:uppercase;cursor:pointer;transition:background 0.3s;margin-top:0.5rem;}
+.auth-submit:hover{background:var(--gold);}
+.auth-role-note{font-size:0.7rem;color:var(--smoke);text-align:center;margin-top:0.5rem;}
+
+/* TOAST */
+#toast{position:fixed;bottom:6rem;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ash);border:1px solid rgba(255,255,255,0.12);color:var(--sand);padding:0.8rem 1.8rem;font-size:0.8rem;z-index:2100;opacity:0;transition:all 0.4s;white-space:nowrap;pointer-events:none;border-left:3px solid var(--rust);}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* FOOTER */
+footer{background:var(--void);padding:5rem 3rem 2rem;border-top:1px solid rgba(255,255,255,0.05);}
+.footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:4rem;margin-bottom:4rem;}
+.footer-brand{font-family:var(--font-arabic);font-size:3rem;font-weight:700;color:var(--sand);margin-bottom:1rem;}
+.footer-tagline{font-family:var(--font-display);font-style:italic;color:var(--smoke);font-size:0.95rem;}
+.footer-col h4{font-size:0.7rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--smoke);margin-bottom:1.2rem;}
+.footer-col ul{list-style:none;display:flex;flex-direction:column;gap:0.7rem;}
+.footer-col ul a{color:var(--smoke);text-decoration:none;font-size:0.85rem;transition:color 0.2s;}
+.footer-col ul a:hover{color:var(--rust);}
+.footer-bottom{border-top:1px solid rgba(255,255,255,0.05);padding-top:1.5rem;display:flex;justify-content:space-between;align-items:center;}
+.footer-bottom p{font-size:0.7rem;color:var(--smoke);letter-spacing:0.05em;}
+
+/* FILTER BAR */
+.filter-bar{display:flex;gap:0.8rem;flex-wrap:wrap;margin-bottom:2.5rem;}
+.filter-btn{background:transparent;border:1px solid rgba(255,255,255,0.12);color:var(--smoke);padding:0.45rem 1.2rem;font-family:var(--font-body);font-size:0.72rem;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer;transition:all 0.3s;}
+.filter-btn.active,.filter-btn:hover{background:var(--rust);border-color:var(--rust);color:#fff;}
+
+/* SCROLL ANIMATIONS */
+.reveal{opacity:0;transform:translateY(30px);transition:opacity 0.8s var(--transition),transform 0.8s var(--transition);}
+.reveal.visible{opacity:1;transform:translateY(0);}
+
+/* RESPONSIVE */
+@media(max-width:768px){
+  nav{padding:1rem 1.5rem;}
+  .nav-links{display:none;}
+  section{padding:4rem 1.5rem;}
+  #about{grid-template-columns:1fr;gap:3rem;}
+  .footer-grid{grid-template-columns:1fr 1fr;gap:2rem;}
+  .collections-grid{grid-template-columns:1fr;} 
+  .collections-grid .collection-item:first-child{grid-column:span 1;}
+  #chat-panel{width:calc(100vw - 2rem);right:1rem;}
+}
+</style>
+</head>
+<body>
+
+<div id="cursor"></div>
+<div id="cursor-trail"></div>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">اضطراب</a>
+  <ul class="nav-links">
+    <li><a href="#featured">Collection</a></li>
+    <li><a href="#collections">Lookbook</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#newsletter">Newsletter</a></li>
+  </ul>
+  <div class="nav-actions">
+    <button class="nav-btn" onclick="openAuth()">Account</button>
+    <button class="nav-btn cart-badge" onclick="openCart()" id="cart-btn">
+      Cart <span class="cart-count" id="cart-count">0</span>
+    </button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <canvas id="three-canvas"></canvas>
+  <div class="hero-overlay"></div>
+  <div class="grain"></div>
+  <div class="hero-content">
+    <h1 class="hero-brand">اضطراب</h1>
+    <p class="hero-tagline">Where disorder becomes identity</p>
+    <p class="hero-sub">New Season — SS 2025 Collection</p>
+  </div>
+  <div class="hero-scroll" onclick="document.getElementById('featured').scrollIntoView({behavior:'smooth'})">
+    <span>Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-section">
+  <div class="marquee-track" id="marquee-inner">
+    <span>New Arrivals</span><span class="marquee-dot">◆</span>
+    <span>Free Shipping Over PKR 5000</span><span class="marquee-dot">◆</span>
+    <span>اضطراب — SS 2025</span><span class="marquee-dot">◆</span>
+    <span>Limited Edition Drops</span><span class="marquee-dot">◆</span>
+    <span>Subscribe for 20% Off</span><span class="marquee-dot">◆</span>
+    <span>Disorder Is Beautiful</span><span class="marquee-dot">◆</span>
+    <span>New Arrivals</span><span class="marquee-dot">◆</span>
+    <span>Free Shipping Over PKR 5000</span><span class="marquee-dot">◆</span>
+    <span>اضطراب — SS 2025</span><span class="marquee-dot">◆</span>
+    <span>Limited Edition Drops</span><span class="marquee-dot">◆</span>
+    <span>Subscribe for 20% Off</span><span class="marquee-dot">◆</span>
+    <span>Disorder Is Beautiful</span><span class="marquee-dot">◆</span>
+  </div>
+</div>
+
+<!-- FEATURED PRODUCTS -->
+<section id="featured">
+  <div class="featured-header reveal">
+    <span class="section-label">The Collection</span>
+    <h2 class="section-title">Curated <em>Chaos</em></h2>
+    <div class="filter-bar" style="margin-top:1.5rem;">
+      <button class="filter-btn active" onclick="filterProducts('all',this)">All</button>
+      <button class="filter-btn" onclick="filterProducts('shirts',this)">Shirts</button>
+      <button class="filter-btn" onclick="filterProducts('trousers',this)">Trousers</button>
+      <button class="filter-btn" onclick="filterProducts('hoodies',this)">Hoodies</button>
+      <button class="filter-btn" onclick="filterProducts('jackets',this)">Jackets</button>
+      <button class="filter-btn" onclick="filterProducts('accessories',this)">Accessories</button>
+    </div>
+  </div>
+  <div class="products-scroll" id="products-container"></div>
+</section>
+
+<!-- LOOKBOOK -->
+<section id="collections" style="background:var(--paper);">
+  <span class="section-label reveal">Lookbook</span>
+  <h2 class="section-title reveal">Wear <em>Disorder</em></h2>
+  <div class="collections-grid reveal">
+    <div class="collection-item">
+      <div class="collection-bg" style="background:linear-gradient(135deg,#1a1a1a,#2d1810);height:100%;display:flex;align-items:center;justify-content:center;">
+        <div style="text-align:center;position:relative;width:100%;height:100%;overflow:hidden;">
+          <div style="position:absolute;font-family:var(--font-arabic);font-size:20rem;color:rgba(200,64,26,0.05);top:50%;left:50%;transform:translate(-50%,-50%);font-weight:700;white-space:nowrap;">اضطراب</div>
+          <svg viewBox="0 0 300 400" style="width:200px;position:absolute;top:50%;left:50%;transform:translate(-50%,-60%);">
+            <defs><linearGradient id="shirt1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#2a1a10"/><stop offset="100%" stop-color="#1a1a1a"/></linearGradient></defs>
+            <path d="M50,60 L0,120 L50,130 L50,380 L250,380 L250,130 L300,120 L250,60 L200,40 C200,80 100,80 100,40 Z" fill="url(#shirt1)" stroke="rgba(200,64,26,0.3)" stroke-width="1"/>
+            <text x="150" y="230" font-family="Noto Naskh Arabic,serif" font-size="22" fill="rgba(200,64,26,0.6)" text-anchor="middle" font-weight="700">اضطراب</text>
+          </svg>
+        </div>
+      </div>
+      <div class="collection-overlay"></div>
+      <div class="collection-label">
+        <h3>The Rust<br/>Collection</h3>
+        <span>12 Pieces · Limited</span>
+      </div>
+    </div>
+    <div class="collection-item">
+      <div class="collection-bg" style="background:linear-gradient(135deg,#0a0a0a,#1a1a2e);height:100%;display:flex;align-items:center;justify-content:center;">
+        <svg viewBox="0 0 200 320" style="width:130px;">
+          <path d="M40,20 L40,300 L160,300 L160,20 Z" fill="#111122" stroke="rgba(212,168,67,0.3)" stroke-width="1"/>
+          <path d="M40,20 L60,20 L60,80 L80,80 L80,20 L120,20 L120,80 L140,80 L140,20 L160,20 L160,300 L40,300 Z" fill="#0d0d20" stroke="rgba(212,168,67,0.2)" stroke-width="0.5"/>
+          <text x="100" y="200" font-family="Noto Naskh Arabic,serif" font-size="14" fill="rgba(212,168,67,0.5)" text-anchor="middle" font-weight="700">اضطراب</text>
+        </svg>
+      </div>
+      <div class="collection-overlay"></div>
+      <div class="collection-label">
+        <h3>Midnight<br/>Series</h3>
+        <span>8 Pieces</span>
+      </div>
+    </div>
+    <div class="collection-item" style="grid-column:span 3;">
+      <div class="collection-bg" style="background:linear-gradient(90deg,#1a1a1a,#2a1a10,#1a1a1a);height:200px;display:flex;align-items:center;justify-content:center;gap:4rem;">
+        <svg viewBox="0 0 200 200" style="width:100px;"><circle cx="100" cy="100" r="90" fill="none" stroke="rgba(200,64,26,0.3)" stroke-width="1"/><text x="100" y="110" font-family="Noto Naskh Arabic,serif" font-size="28" fill="rgba(200,64,26,0.6)" text-anchor="middle" font-weight="700">اضطراب</text></svg>
+        <div style="text-align:center;">
+          <p style="font-family:var(--font-display);font-size:1rem;font-style:italic;color:rgba(255,255,255,0.4);">Every thread tells a story of beautiful disorder</p>
+        </div>
+        <svg viewBox="0 0 200 200" style="width:100px;"><circle cx="100" cy="100" r="90" fill="none" stroke="rgba(212,168,67,0.3)" stroke-width="1"/><text x="100" y="110" font-family="Noto Naskh Arabic,serif" font-size="28" fill="rgba(212,168,67,0.6)" text-anchor="middle" font-weight="700">اضطراب</text></svg>
+      </div>
+      <div class="collection-overlay" style="background:linear-gradient(to top,rgba(0,0,0,0.5) 0%,transparent 80%)"></div>
+      <div class="collection-label">
+        <h3>Core Essentials</h3>
+        <span>Always in Stock</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about" class="reveal">
+  <div class="about-text">
+    <span class="section-label">Our Story</span>
+    <h2 class="section-title">Born from <em>Chaos</em></h2>
+    <p>اضطراب — meaning disorder, disruption, unrest. We wear our name like a manifesto. Every garment is an act of quiet rebellion, a whisper against the mundane.</p>
+    <p>Crafted in Pakistan. Worn worldwide. Each piece carries the brand deep in its threads — a mark of those who embrace beautiful disorder.</p>
+    <div class="stats">
+      <div><span class="stat-num">2024</span><span class="stat-label">Founded</span></div>
+      <div><span class="stat-num">48+</span><span class="stat-label">Pieces</span></div>
+      <div><span class="stat-num">3K+</span><span class="stat-label">Customers</span></div>
+    </div>
+  </div>
+  <div class="about-visual">
+    <div class="about-brand-text">اضطراب</div>
+    <div class="about-accent"></div>
+    <svg viewBox="0 0 300 400" style="width:260px;position:relative;z-index:1;filter:drop-shadow(0 30px 60px rgba(200,64,26,0.3));">
+      <defs><linearGradient id="aboutGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1a1a1a"/><stop offset="100%" stop-color="#0a0a0a"/></linearGradient></defs>
+      <path d="M60,70 L10,130 L55,145 L55,390 L245,390 L245,145 L290,130 L240,70 L200,50 C200,90 100,90 100,50 Z" fill="url(#aboutGrad)" stroke="rgba(200,64,26,0.4)" stroke-width="1.5"/>
+      <text x="150" y="240" font-family="Noto Naskh Arabic,serif" font-size="28" fill="rgba(200,64,26,0.7)" text-anchor="middle" font-weight="700">اضطراب</text>
+      <text x="150" y="270" font-family="Space Grotesk,sans-serif" font-size="9" fill="rgba(255,255,255,0.3)" text-anchor="middle" letter-spacing="3">DISORDER CLOTHING</text>
+    </svg>
+  </div>
+</section>
+
+<!-- NEWSLETTER -->
+<section id="newsletter">
+  <span class="section-label reveal">Stay Connected</span>
+  <h2 class="section-title reveal" style="color:var(--sand);">Get <em>Exclusive</em> Access</h2>
+  <p class="reveal" style="color:var(--smoke);font-family:var(--font-display);font-size:1.1rem;font-style:italic;margin-top:1rem;">First looks, limited drops, and a coupon just for you.</p>
+  <form class="newsletter-form reveal" onsubmit="handleNewsletter(event)">
+    <input class="nl-input" type="email" id="nl-email" placeholder="your@email.com" required/>
+    <button class="nl-submit" type="submit">Subscribe</button>
+  </form>
+  <p class="nl-message" id="nl-message"></p>
+  <div class="coupon-reveal" id="coupon-reveal">
+    <p style="font-size:0.7rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--smoke);margin-bottom:0.5rem;">Your Welcome Coupon</p>
+    <span class="coupon-code" id="coupon-code">IZTIRAB20</span>
+    <p style="font-size:0.75rem;color:var(--smoke);">20% off your first order</p>
+    <button class="coupon-copy" onclick="copyCoupon()">Copy Code</button>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div>
+      <div class="footer-brand">اضطراب</div>
+      <p class="footer-tagline">Where disorder becomes identity</p>
+    </div>
+    <div class="footer-col">
+      <h4>Shop</h4>
+      <ul>
+        <li><a href="#">New Arrivals</a></li>
+        <li><a href="#">Shirts</a></li>
+        <li><a href="#">Trousers</a></li>
+        <li><a href="#">Hoodies</a></li>
+        <li><a href="#">Sale</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Help</h4>
+      <ul>
+        <li><a href="#">Size Guide</a></li>
+        <li><a href="#">Shipping</a></li>
+        <li><a href="#">Returns</a></li>
+        <li><a href="#">Track Order</a></li>
+        <li><a href="#" onclick="toggleChat()">AI Support</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Brand</h4>
+      <ul>
+        <li><a href="#">Our Story</a></li>
+        <li><a href="#">Sustainability</a></li>
+        <li><a href="#">Careers</a></li>
+        <li><a href="#">Press</a></li>
+        <li><a href="#">Privacy Policy</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2025 اضطراب — Disorder Clothing. All rights reserved.</p>
+    <p>Made with obsession in Pakistan</p>
+  </div>
+</footer>
+
+<!-- AI CHAT -->
+<button id="ai-chat-btn" onclick="toggleChat()" title="Chat with AI">
+  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+  </svg>
+</button>
+
+<div id="chat-panel">
+  <div class="chat-header">
+    <div class="chat-avatar">اض</div>
+    <div class="chat-header-info">
+      <h4>اضطراب Support</h4>
+      <p>AI-powered · Always here</p>
+    </div>
+    <div class="chat-status"></div>
+    <button class="chat-close" onclick="toggleChat()">×</button>
+  </div>
+  <div class="chat-messages" id="chat-messages">
+    <div class="chat-msg ai">
+      Salam! Welcome to اضطراب. I'm your AI style advisor and support agent. Ask me anything — sizing, shipping, styling tips, or order help. How can I assist you today?
+    </div>
+  </div>
+  <div class="chat-quick" id="chat-quick">
+    <button class="quick-btn" onclick="sendQuick('What sizes do you offer?')">Sizing</button>
+    <button class="quick-btn" onclick="sendQuick('How long is shipping to Pakistan?')">Shipping</button>
+    <button class="quick-btn" onclick="sendQuick('Do you have any current discounts?')">Discounts</button>
+    <button class="quick-btn" onclick="sendQuick('Help me style an outfit')">Style Help</button>
+  </div>
+  <div class="chat-input-area">
+    <input class="chat-input" id="chat-input" type="text" placeholder="Ask anything…" onkeydown="if(event.key==='Enter')sendChat()"/>
+    <button class="chat-send" onclick="sendChat()">Send</button>
+  </div>
+</div>
+
+<!-- CART DRAWER -->
+<div id="cart-overlay" onclick="closeCart()"></div>
+<div id="cart-drawer">
+  <div class="cart-header">
+    <h3>Your Cart</h3>
+    <button class="cart-close" onclick="closeCart()">×</button>
+  </div>
+  <div class="cart-items" id="cart-items-list"></div>
+  <div class="cart-footer">
+    <div class="coupon-input-row">
+      <input class="coupon-field" id="coupon-field" type="text" placeholder="Coupon code"/>
+      <button class="coupon-apply" onclick="applyCoupon()">Apply</button>
+    </div>
+    <div class="cart-total">
+      <span>Total</span>
+      <span id="cart-total-amount">PKR 0</span>
+    </div>
+    <button class="checkout-btn" onclick="checkout()">Checkout →</button>
+  </div>
+</div>
+
+<!-- AUTH MODAL -->
+<div id="auth-modal">
+  <div class="auth-box">
+    <button class="auth-close" onclick="closeAuth()">×</button>
+    <div class="auth-logo">اضطراب</div>
+    <div class="auth-tabs">
+      <button class="auth-tab active" onclick="switchTab('login',this)">Sign In</button>
+      <button class="auth-tab" onclick="switchTab('register',this)">Create Account</button>
+    </div>
+    <form class="auth-form active" id="login-form" onsubmit="handleLogin(event)">
+      <input class="auth-input" type="email" placeholder="Email address" required/>
+      <input class="auth-input" type="password" placeholder="Password" required/>
+      <button class="auth-submit" type="submit">Sign In</button>
+      <p class="auth-role-note">Admin? Use admin@iztirab.com</p>
+    </form>
+    <form class="auth-form" id="register-form" onsubmit="handleRegister(event)">
+      <input class="auth-input" type="text" placeholder="Full name" required/>
+      <input class="auth-input" type="email" placeholder="Email address" required/>
+      <input class="auth-input" type="password" placeholder="Create password" required/>
+      <button class="auth-submit" type="submit">Create Account</button>
+      <p class="auth-role-note">New accounts are registered as Customer by default</p>
+    </form>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<script>
+// ===== CURSOR =====
+const cursor = document.getElementById('cursor');
+const trail = document.getElementById('cursor-trail');
+document.addEventListener('mousemove', e => {
+  cursor.style.left = e.clientX + 'px';
+  cursor.style.top = e.clientY + 'px';
+  setTimeout(() => {
+    trail.style.left = e.clientX + 'px';
+    trail.style.top = e.clientY + 'px';
+  }, 80);
+});
+document.querySelectorAll('button,a,.product-card').forEach(el => {
+  el.addEventListener('mouseenter', () => { cursor.style.width='20px';cursor.style.height='20px';cursor.style.background='var(--gold)'; });
+  el.addEventListener('mouseleave', () => { cursor.style.width='10px';cursor.style.height='10px';cursor.style.background='var(--rust)'; });
+});
+
+// ===== THREE.JS 3D HERO =====
+(function(){
+  const canvas = document.getElementById('three-canvas');
+  const renderer = new THREE.WebGLRenderer({canvas, alpha:true, antialias:true});
+  renderer.setPixelRatio(window.devicePixelRatio);
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(60, window.innerWidth/window.innerHeight, 0.1, 100);
+  camera.position.set(0, 0, 8);
+
+  // Ambient + directional light
+  scene.add(new THREE.AmbientLight(0xffffff, 0.3));
+  const dir = new THREE.DirectionalLight(0xc8401a, 1.2);
+  dir.position.set(5, 5, 5);
+  scene.add(dir);
+  const dir2 = new THREE.DirectionalLight(0xd4a843, 0.6);
+  dir2.position.set(-5, -3, 3);
+  scene.add(dir2);
+
+  // Floating cloth-like planes (fabric simulation via displacement)
+  const clothes = [];
+  const clothColors = [0x1a1208, 0x0d0d1a, 0x1a0a06, 0x08080f, 0x160e08];
+  for(let i = 0; i < 6; i++){
+    const geo = new THREE.PlaneGeometry(1.4, 1.8, 20, 25);
+    const mat = new THREE.MeshStandardMaterial({
+      color: clothColors[i % clothColors.length],
+      side: THREE.DoubleSide,
+      roughness: 0.95,
+      metalness: 0.05,
+      wireframe: false,
+    });
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.position.set(
+      (Math.random()-0.5)*10,
+      (Math.random()-0.5)*6,
+      (Math.random()-0.5)*4
+    );
+    mesh.rotation.set(
+      Math.random()*Math.PI,
+      Math.random()*Math.PI,
+      Math.random()*Math.PI
+    );
+    mesh.userData = {
+      speed: 0.003 + Math.random()*0.004,
+      rotSpeed: (Math.random()-0.5)*0.008,
+      floatOffset: Math.random()*Math.PI*2,
+      originalY: mesh.position.y
+    };
+    scene.add(mesh);
+    clothes.push(mesh);
+  }
+
+  // Particle system
+  const pCount = 600;
+  const pGeo = new THREE.BufferGeometry();
+  const pPos = new Float32Array(pCount*3);
+  for(let i = 0; i < pCount; i++){
+    pPos[i*3] = (Math.random()-0.5)*30;
+    pPos[i*3+1] = (Math.random()-0.5)*20;
+    pPos[i*3+2] = (Math.random()-0.5)*15;
+  }
+  pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+  const pMat = new THREE.PointsMaterial({color:0xc8401a, size:0.03, transparent:true, opacity:0.6});
+  scene.add(new THREE.Points(pGeo, pMat));
+
+  // Second particle ring (gold)
+  const p2Geo = new THREE.BufferGeometry();
+  const p2Pos = new Float32Array(300*3);
+  for(let i = 0; i < 300; i++){
+    p2Pos[i*3] = (Math.random()-0.5)*25;
+    p2Pos[i*3+1] = (Math.random()-0.5)*18;
+    p2Pos[i*3+2] = (Math.random()-0.5)*12;
+  }
+  p2Geo.setAttribute('position', new THREE.BufferAttribute(p2Pos, 3));
+  scene.add(new THREE.Points(p2Geo, new THREE.PointsMaterial({color:0xd4a843, size:0.025, transparent:true, opacity:0.4})));
+
+  let mouseX = 0, mouseY = 0;
+  document.addEventListener('mousemove', e => {
+    mouseX = (e.clientX/window.innerWidth - 0.5)*2;
+    mouseY = -(e.clientY/window.innerHeight - 0.5)*2;
+  });
+  window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth/window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+
+  let t = 0;
+  function animate(){
+    requestAnimationFrame(animate);
+    t += 0.01;
+    clothes.forEach((m, i) => {
+      m.rotation.y += m.userData.rotSpeed;
+      m.rotation.x += m.userData.rotSpeed * 0.6;
+      m.position.y = m.userData.originalY + Math.sin(t*m.userData.speed*100 + m.userData.floatOffset)*0.4;
+      // Cloth ripple
+      const pos = m.geometry.attributes.position;
+      for(let j = 0; j < pos.count; j++){
+        const x = pos.getX(j), y = pos.getY(j);
+        pos.setZ(j, Math.sin(x*2+t*2)*0.06 + Math.cos(y*2+t*1.5)*0.04);
+      }
+      pos.needsUpdate = true;
+    });
+    camera.position.x += (mouseX*1.5 - camera.position.x)*0.03;
+    camera.position.y += (mouseY*1.0 - camera.position.y)*0.03;
+    camera.lookAt(0, 0, 0);
+    renderer.render(scene, camera);
+  }
+  animate();
+})();
+
+// ===== PRODUCT DATA =====
+const products = [
+  { id:1, name:'Disorder Oversized Tee', category:'shirts', price:2800, originalPrice:null, stock:12, color:'#1a1a1a', accentColor:'#c8401a', badge:'New', description:'Heavyweight cotton, branded weave' },
+  { id:2, name:'Chaos Linen Shirt', category:'shirts', price:4200, originalPrice:5200, stock:5, color:'#f5f0e8', accentColor:'#2a2a2a', badge:'Sale', description:'Premium linen, relaxed cut' },
+  { id:3, name:'Void Black Cargo', category:'trousers', price:5500, originalPrice:null, stock:8, color:'#0a0a0a', accentColor:'#d4a843', badge:'New', description:'Technical fabric, 6 pockets' },
+  { id:4, name:'اضطراب Hoodie', category:'hoodies', price:6800, originalPrice:null, stock:3, color:'#2a1a10', accentColor:'#c8401a', badge:'Limited', description:'Brushed fleece, embroidered' },
+  { id:5, name:'Rust Denim Jacket', category:'jackets', price:8500, originalPrice:null, stock:0, color:'#4a2010', accentColor:'#d4a843', badge:'Sold Out', description:'Raw denim, branded buttons' },
+  { id:6, name:'Noise Wide Trousers', category:'trousers', price:4800, originalPrice:5800, stock:7, color:'#d4c9b8', accentColor:'#2a2a2a', badge:'Sale', description:'Sand linen, drawstring' },
+  { id:7, name:'Static Bomber', category:'jackets', price:9500, originalPrice:null, stock:2, color:'#1a1a2e', accentColor:'#c8401a', badge:'Limited', description:'Satin finish, inner brand lining' },
+  { id:8, name:'اضطراب Cap', category:'accessories', price:1800, originalPrice:null, stock:20, color:'#0a0a0a', accentColor:'#c8401a', badge:'New', description:'Structured 6-panel, embroidered logo' },
+];
+
+// ===== SVG CLOTHING SHAPES =====
+function getClothSVG(product){
+  const c = product.color;
+  const ac = product.accentColor;
+  const brand = 'اضطراب';
+  if(product.category === 'shirts' || product.category === 'hoodies'){
+    return `<svg class="cloth-svg" viewBox="0 0 300 360">
+      <defs><linearGradient id="g${product.id}" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="${c}"/>
+        <stop offset="100%" stop-color="${c}dd"/>
+      </linearGradient></defs>
+      <path d="M60,60 L10,120 L55,135 L55,350 L245,350 L245,135 L290,120 L240,60 L195,40 C195,75 105,75 105,40 Z" fill="url(#g${product.id})" stroke="${ac}" stroke-width="1.5" stroke-opacity="0.4"/>
+      ${product.category==='hoodies' ? `<path d="M105,40 Q150,30 195,40 L210,55 Q150,70 90,55 Z" fill="${c}" stroke="${ac}" stroke-width="1" stroke-opacity="0.4"/>` : ''}
+      <text x="150" y="210" font-family="Noto Naskh Arabic,serif" font-size="20" fill="${ac}" fill-opacity="0.6" text-anchor="middle" font-weight="700">${brand}</text>
+      <text x="150" y="230" font-family="Space Grotesk,sans-serif" font-size="7" fill="${ac}" fill-opacity="0.35" text-anchor="middle" letter-spacing="2">DISORDER CLOTHING</text>
+    </svg>`;
+  }
+  if(product.category === 'trousers'){
+    return `<svg class="cloth-svg" viewBox="0 0 260 380">
+      <defs><linearGradient id="g${product.id}" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="${c}"/>
+        <stop offset="100%" stop-color="${c}bb"/>
+      </linearGradient></defs>
+      <path d="M30,20 L230,20 L220,200 L160,200 L130,380 L110,380 L80,200 L20,200 Z" fill="url(#g${product.id})" stroke="${ac}" stroke-width="1.5" stroke-opacity="0.4"/>
+      <line x1="130" y1="20" x2="130" y2="200" stroke="${ac}" stroke-width="0.8" stroke-opacity="0.3"/>
+      <text x="130" y="120" font-family="Noto Naskh Arabic,serif" font-size="14" fill="${ac}" fill-opacity="0.5" text-anchor="middle" font-weight="700">${brand}</text>
+    </svg>`;
+  }
+  if(product.category === 'jackets'){
+    return `<svg class="cloth-svg" viewBox="0 0 320 380">
+      <defs><linearGradient id="g${product.id}" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="${c}"/>
+        <stop offset="100%" stop-color="${c}cc"/>
+      </linearGradient></defs>
+      <path d="M60,50 L0,120 L50,140 L50,370 L270,370 L270,140 L320,120 L260,50 L210,30 L160,55 L110,30 Z" fill="url(#g${product.id})" stroke="${ac}" stroke-width="1.5" stroke-opacity="0.4"/>
+      <line x1="160" y1="55" x2="160" y2="370" stroke="${ac}" stroke-width="1" stroke-opacity="0.25"/>
+      <text x="100" y="220" font-family="Noto Naskh Arabic,serif" font-size="14" fill="${ac}" fill-opacity="0.5" text-anchor="middle" font-weight="700">${brand}</text>
+      <text x="220" y="220" font-family="Noto Naskh Arabic,serif" font-size="14" fill="${ac}" fill-opacity="0.5" text-anchor="middle" font-weight="700">${brand}</text>
+    </svg>`;
+  }
+  // accessories
+  return `<svg class="cloth-svg" viewBox="0 0 260 200">
+    <path d="M30,120 Q130,40 230,120 L230,170 Q130,140 30,170 Z" fill="${c}" stroke="${ac}" stroke-width="1.5" stroke-opacity="0.5"/>
+    <path d="M100,120 L130,40 L160,120" fill="${c}" stroke="${ac}" stroke-width="1" stroke-opacity="0.3"/>
+    <text x="130" y="145" font-family="Noto Naskh Arabic,serif" font-size="16" fill="${ac}" fill-opacity="0.7" text-anchor="middle" font-weight="700">${brand}</text>
+  </svg>`;
+}
+
+// ===== RENDER PRODUCTS =====
+let activeFilter = 'all';
+let cart = JSON.parse(localStorage.getItem('iztirab_cart')||'[]');
+let currentDiscount = 0;
+
+function renderProducts(){
+  const container = document.getElementById('products-container');
+  const filtered = activeFilter==='all' ? products : products.filter(p=>p.category===activeFilter);
+  container.innerHTML = filtered.map(p => `
+    <div class="product-card" data-id="${p.id}">
+      <div class="product-img">
+        <div class="product-img-inner">
+          <div class="product-cloth">
+            ${getClothSVG(p)}
+            <div class="brand-watermark">اضطراب</div>
+          </div>
+        </div>
+        ${p.badge ? `<div class="product-badge${p.stock===0?' sold':''}">${p.badge}</div>` : ''}
+      </div>
+      <div class="product-info">
+        <p class="product-category">${p.category}</p>
+        <h3 class="product-name">${p.name}</h3>
+        <p class="product-price">
+          ${p.originalPrice ? `<span class="original">PKR ${p.originalPrice.toLocaleString()}</span>` : ''}
+          PKR ${p.price.toLocaleString()}
+        </p>
+        <p class="product-stock">${p.stock > 0 ? `${p.stock} in stock` : 'Out of stock'}</p>
+        <button class="add-to-cart" onclick="addToCart(${p.id})" ${p.stock===0?'disabled':''}>
+          <span>${p.stock===0 ? 'Sold Out' : 'Add to Cart'}</span>
+        </button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function filterProducts(cat, btn){
+  activeFilter = cat;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderProducts();
+}
+
+// ===== CART =====
+function addToCart(id){
+  const product = products.find(p => p.id === id);
+  if(!product || product.stock === 0) return;
+  const existing = cart.find(i => i.id === id);
+  if(existing){
+    if(existing.qty >= product.stock){ showToast('Max stock reached!'); return; }
+    existing.qty++;
+  } else {
+    cart.push({id, qty:1, name:product.name, price:product.price});
+  }
+  product.stock--;
+  saveCart();
+  renderProducts();
+  updateCartCount();
+  showToast(`${product.name} added to cart`);
+}
+
+function saveCart(){ localStorage.setItem('iztirab_cart', JSON.stringify(cart)); }
+
+function updateCartCount(){
+  const total = cart.reduce((s,i)=>s+i.qty, 0);
+  document.getElementById('cart-count').textContent = total;
+}
+
+function openCart(){
+  renderCart();
+  document.getElementById('cart-drawer').classList.add('open');
+  document.getElementById('cart-overlay').classList.add('show');
+}
+
+function closeCart(){
+  document.getElementById('cart-drawer').classList.remove('open');
+  document.getElementById('cart-overlay').classList.remove('show');
+}
+
+function renderCart(){
+  const list = document.getElementById('cart-items-list');
+  if(cart.length === 0){
+    list.innerHTML = '<div class="cart-empty">Your cart is empty</div>';
+    document.getElementById('cart-total-amount').textContent = 'PKR 0';
+    return;
+  }
+  list.innerHTML = cart.map(item => {
+    const p = products.find(pr=>pr.id===item.id);
+    return `
+    <div class="cart-item">
+      <div class="cart-item-img">${getClothSVG(p)}</div>
+      <div class="cart-item-details">
+        <div class="cart-item-name">${item.name}</div>
+        <div class="cart-item-price">PKR ${item.price.toLocaleString()}</div>
+        <div class="cart-item-qty">
+          <button class="qty-btn" onclick="changeQty(${item.id},-1)">−</button>
+          <span style="font-size:0.85rem;">${item.qty}</span>
+          <button class="qty-btn" onclick="changeQty(${item.id},1)">+</button>
+        </div>
+      </div>
+      <button class="cart-remove" onclick="removeCartItem(${item.id})">Remove</button>
+    </div>`;
+  }).join('');
+  const subtotal = cart.reduce((s,i)=>s+i.price*i.qty,0);
+  const final = subtotal * (1 - currentDiscount);
+  document.getElementById('cart-total-amount').textContent = 
+    currentDiscount > 0 ? `PKR ${final.toLocaleString(undefined,{maximumFractionDigits:0})} (${currentDiscount*100}% off)` : `PKR ${subtotal.toLocaleString()}`;
+}
+
+function changeQty(id, delta){
+  const item = cart.find(i=>i.id===id);
+  const p = products.find(pr=>pr.id===id);
+  if(!item) return;
+  item.qty += delta;
+  if(delta > 0) p.stock--;
+  else p.stock++;
+  if(item.qty <= 0) cart = cart.filter(i=>i.id!==id);
+  saveCart(); updateCartCount(); renderCart(); renderProducts();
+}
+
+function removeCartItem(id){
+  const item = cart.find(i=>i.id===id);
+  if(item){ const p=products.find(pr=>pr.id===id); p.stock+=item.qty; }
+  cart = cart.filter(i=>i.id!==id);
+  saveCart(); updateCartCount(); renderCart(); renderProducts();
+}
+
+const VALID_COUPONS = {
+  'IZTIRAB20': 0.20,
+  'DISORDER15': 0.15,
+  'NEWCUSTOMER': 0.10,
+  'CHAOS25': 0.25,
+};
+
+function applyCoupon(){
+  const code = document.getElementById('coupon-field').value.toUpperCase().trim();
+  if(VALID_COUPONS[code]){
+    currentDiscount = VALID_COUPONS[code];
+    renderCart();
+    showToast(`Coupon applied! ${currentDiscount*100}% discount`);
+  } else {
+    showToast('Invalid coupon code');
+  }
+}
+
+function checkout(){
+  if(cart.length===0){ showToast('Your cart is empty!'); return; }
+  showToast('Redirecting to checkout… (Phase 2 feature)');
+  setTimeout(()=>{
+    openAuth();
+    closeCart();
+  }, 1200);
+}
+
+// ===== NEWSLETTER =====
+const subscribers = JSON.parse(localStorage.getItem('iztirab_subs')||'[]');
+function handleNewsletter(e){
+  e.preventDefault();
+  const email = document.getElementById('nl-email').value;
+  if(subscribers.includes(email)){
+    document.getElementById('nl-message').textContent = "You're already subscribed!";
+    return;
+  }
+  subscribers.push(email);
+  localStorage.setItem('iztirab_subs', JSON.stringify(subscribers));
+  const codes = ['IZTIRAB20','DISORDER15','CHAOS25','NEWCUSTOMER'];
+  const code = codes[Math.floor(Math.random()*codes.length)];
+  document.getElementById('nl-message').textContent = '✓ Subscribed! Here is your exclusive coupon:';
+  const rev = document.getElementById('coupon-reveal');
+  document.getElementById('coupon-code').textContent = code;
+  rev.style.display = 'block';
+  document.getElementById('nl-email').value = '';
+}
+
+function copyCoupon(){
+  const code = document.getElementById('coupon-code').textContent;
+  navigator.clipboard.writeText(code).then(()=>showToast('Coupon copied!')).catch(()=>{
+    document.getElementById('coupon-field').value = code;
+    showToast('Code: '+code);
+  });
+}
+
+// ===== AI CHAT =====
+let chatOpen = false;
+const systemContext = `You are اضطراب's AI customer support and style advisor. اضطراب (meaning "disorder") is a trendy Pakistani clothing brand. Products include shirts (PKR 2800-4200), trousers (PKR 4800-5500), hoodies (PKR 6800), jackets (PKR 8500-9500), accessories (PKR 1800). Shipping: 3-5 days Pakistan, 10-15 days international. Sizes: XS-3XL. Returns accepted within 14 days. Current coupons: IZTIRAB20 (20% off), DISORDER15 (15% off). Be stylish, concise, and helpful. Keep answers under 3 sentences unless detail is needed.`;
+let chatHistory = [];
+
+function toggleChat(){
+  chatOpen = !chatOpen;
+  document.getElementById('chat-panel').classList.toggle('open', chatOpen);
+}
+
+function sendQuick(text){
+  document.getElementById('chat-input').value = text;
+  sendChat();
+}
+
+async function sendChat(){
+  const input = document.getElementById('chat-input');
+  const msg = input.value.trim();
+  if(!msg) return;
+  input.value = '';
+  addChatMsg(msg, 'user');
+  chatHistory.push({role:'user', content:msg});
+  const typingEl = addTyping();
+  try{
+    const res = await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:1000,
+        system:systemContext,
+        messages:chatHistory
+      })
+    });
+    const data = await res.json();
+    typingEl.remove();
+    const reply = data.content?.[0]?.text || "I'm having trouble connecting. Please try again.";
+    addChatMsg(reply, 'ai');
+    chatHistory.push({role:'assistant', content:reply});
+  } catch(err){
+    typingEl.remove();
+    // Fallback responses
+    const fallbacks = {
+      'size': 'We offer sizes XS to 3XL. Our shirts run slightly oversized — we recommend your regular size for a relaxed fit.',
+      'ship': 'Shipping within Pakistan takes 3-5 business days. Free shipping on orders above PKR 5000!',
+      'discount': 'Use code IZTIRAB20 for 20% off, or subscribe to our newsletter for exclusive coupons!',
+      'return': 'Returns accepted within 14 days of delivery. Item must be unworn with original tags.',
+      'style': 'Pair our اضطراب Hoodie with the Void Black Cargo for the perfect disorder aesthetic.',
+      'price': 'Prices range from PKR 1800 (accessories) to PKR 9500 (jackets). Quality crafted in Pakistan.',
+    };
+    const key = Object.keys(fallbacks).find(k => msg.toLowerCase().includes(k));
+    addChatMsg(key ? fallbacks[key] : 'For immediate help, email us at support@iztirab.com or WhatsApp +92-XXX-XXXXXXX.', 'ai');
+  }
+}
+
+function addChatMsg(text, type){
+  const msgs = document.getElementById('chat-messages');
+  const div = document.createElement('div');
+  div.className = `chat-msg ${type}`;
+  div.textContent = text;
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+  return div;
+}
+
+function addTyping(){
+  const msgs = document.getElementById('chat-messages');
+  const div = document.createElement('div');
+  div.className = 'chat-msg typing';
+  div.innerHTML = '<span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span>';
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+  return div;
+}
+
+// ===== AUTH =====
+const users = JSON.parse(localStorage.getItem('iztirab_users')||'[]');
+const adminAccounts = [
+  {email:'admin@iztirab.com', password:'admin123', role:'admin', name:'Admin'},
+  {email:'sales@iztirab.com', password:'sales123', role:'salesman', name:'Salesman'},
+];
+
+function openAuth(){ document.getElementById('auth-modal').classList.add('open'); }
+function closeAuth(){ document.getElementById('auth-modal').classList.remove('open'); }
+
+function switchTab(tab, btn){
+  document.querySelectorAll('.auth-tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.auth-form').forEach(f=>f.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById(tab+'-form').classList.add('active');
+}
+
+function handleLogin(e){
+  e.preventDefault();
+  const inputs = e.target.querySelectorAll('input');
+  const email = inputs[0].value;
+  const password = inputs[1].value;
+  const admin = adminAccounts.find(a=>a.email===email && a.password===password);
+  if(admin){
+    localStorage.setItem('iztirab_user', JSON.stringify(admin));
+    showToast(`Welcome back, ${admin.name}! Role: ${admin.role}`);
+    closeAuth();
+    if(admin.role==='admin') showToast('Admin panel available in Phase 3');
+    return;
+  }
+  const user = users.find(u=>u.email===email && u.password===password);
+  if(user){
+    localStorage.setItem('iztirab_user', JSON.stringify(user));
+    showToast(`Welcome back, ${user.name}!`);
+    closeAuth();
+  } else {
+    showToast('Invalid credentials. Please try again.');
+  }
+}
+
+function handleRegister(e){
+  e.preventDefault();
+  const inputs = e.target.querySelectorAll('input');
+  const name = inputs[0].value;
+  const email = inputs[1].value;
+  const password = inputs[2].value;
+  if(users.find(u=>u.email===email)){
+    showToast('Email already registered');
+    return;
+  }
+  const newUser = {name, email, password, role:'customer', createdAt:Date.now()};
+  users.push(newUser);
+  localStorage.setItem('iztirab_users', JSON.stringify(users));
+  localStorage.setItem('iztirab_user', JSON.stringify(newUser));
+  showToast(`Welcome to اضطراب, ${name}!`);
+  closeAuth();
+}
+
+// ===== TOAST =====
+let toastTimer;
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove('show'), 3000);
+}
+
+// ===== SCROLL REVEAL =====
+const revealEls = document.querySelectorAll('.reveal');
+const revealObs = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('visible'); });
+}, {threshold:0.15});
+revealEls.forEach(el=>revealObs.observe(el));
+
+// ===== INIT =====
+renderProducts();
+updateCartCount();
+
+// Check for logged in user
+const savedUser = localStorage.getItem('iztirab_user');
+if(savedUser){
+  const user = JSON.parse(savedUser);
+  document.querySelector('.nav-actions').innerHTML = `
+    <span style="font-size:0.75rem;color:rgba(255,255,255,0.6);letter-spacing:0.05em;">${user.name}</span>
+    <button class="nav-btn" onclick="logout()">Sign Out</button>
+    <button class="nav-btn cart-badge" onclick="openCart()" id="cart-btn">
+      Cart <span class="cart-count" id="cart-count">0</span>
+    </button>
+  `;
+  updateCartCount();
+}
+
+function logout(){
+  localStorage.removeItem('iztirab_user');
+  location.reload();
+}
+</script>
+</body>
+</html>
